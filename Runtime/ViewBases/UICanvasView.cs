@@ -42,11 +42,11 @@ namespace UI.ViewBases
         private bool _isObjectAlive;
         private object _viewDataCached;
         private Canvas _canvas;
-        private IViewExtension[] _extensions;
+        private IViewExtension<IView>[] _extensions;
 
         protected virtual void Awake()
         {
-            _extensions = GetComponents<IViewExtension>();
+            _extensions = GetComponents<IViewExtension<IView>>();
             List<(Button button, UnityAction onClick)> buttonCallbacks = new();
             SubscribeAttributeButtons(buttonCallbacks);
             AddButtonSubscriptions(buttonCallbacks);

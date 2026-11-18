@@ -57,21 +57,23 @@ namespace UI.ViewBases
         private bool _isInitialized;
         private Action _onShown;
         private bool _isObjectAlive;
-        private IViewExtension[] _extensions;
+        private IViewExtension<IView>[] _extensions;
 
         protected void Awake()
         {
-            _extensions = GetComponents<IViewExtension>();
-            _isInHierarchy = GetComponentInParent<UIManager>();
-            if (!UIManager || _isInHierarchy) 
+            _extensions = GetComponents<IViewExtension<IView>>();
+            _isInHierarchy = GetComponentInParent<UIManager>() != null;
+            // Initialisation must run for views under UIManager too; only registration is skipped there.
+            // Element queries and platform fields are resolved lazily in OnEnable.
+            _isInitialized = true;
+            if (!UIManager || _isInHierarchy)
                 return;
-            
+
             HideInstant();
             UIManager.RegisterView(this);
-            
+
             _fieldsToQuery ??= GetElementsToQuery();
             _platformSpecificFields ??= GetPlatformSpecificFields();
-            _isInitialized = true;
         }
 
         protected virtual void Start()
