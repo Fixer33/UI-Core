@@ -93,7 +93,7 @@ Abstract `MonoBehaviour, IView`, `[RequireComponent(typeof(UIDocument))]`. Visib
 - `[ForPlatforms(PlatformSpecification, useVisibility = false)]` on a queried field hides the element on non-matching platforms (`display: none`, or `visible = false` when `useVisibility`).
 - Injected `StyleSheet` (from `UIInstaller`) is added to the root element on enable.
 - Hooks: `OnEnablePreQuery`, `OnEnableLocal`, `ApplyAnimationStyles`, `OnShowStart/OnShown/OnHideStart/OnHidden`; serialized `_animationTime` delays the "shown" callback.
-- See Open Questions: initialisation only completes for views outside the `UIManager` hierarchy.
+- Initialisation runs for every view. Under `UIManager` only registration is skipped (fixed in source, not yet verified in Unity; see Open Questions).
 
 ### 2.4 View extensions (`UI.ViewExtensions`)
 
@@ -192,8 +192,9 @@ Tests: **none** (no `Tests` folder or test asmdef).
 ## 8. Current state
 
 - **Finished / in use:** UIManager, UIInstaller, canvas views, view collection overrides, selectable elements, custom buttons with modules and editors, utility elements (assumed from CHANGELOG history and completeness of code).
-- **Known bug, to be fixed (confirmed):** view extensions are not found by the views' `GetComponents<IViewExtension>()` lookup (section 2.4).
-- **Suspicious (see Open Questions):** `UIToolkitView` initialisation inside the manager hierarchy; `AnimatedView` sample clips carry no animation events.
+- **Fixed in source, not yet verified in Unity:** view extensions were not found by the old `GetComponents<IViewExtension>()` lookup; views now use `IViewExtension<IView>` (section 2.4).
+- **Fixed in source, not yet verified in Unity:** `UIToolkitView` initialisation inside the manager hierarchy.
+- **Still open (see Open Questions):** `AnimatedView` sample clips carry no animation events.
 - **Intended (confirmed):** the early `return` in `UIManager.ShowViewAsync` when a higher layer holds an alive but invisible view.
 - **TODO in code:** `UICanvasView.BackToPreviousView` — "Change it stack…". Back navigation is single-slot; the author confirmed a stack is planned for the future, not now.
 - **Leftovers:** `[AddComponentMenu]` on `FontSelectionVisualModule` and `GameObjectToggleSelectionVisualModule` although they are no longer components; `component is MonoBehaviour mono && mono == null` checks from the MonoBehaviour era; unused `_isObjectAlive` fields in both view bases; file `IMultipleScreenInstance.cs` contains `IMultipleViewInstance`.
