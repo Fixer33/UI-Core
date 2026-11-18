@@ -11,23 +11,89 @@ namespace UI.Editor
     public static class ModuleListEditorHelper
     {
         private static HashSet<string> _collapsedModules = new HashSet<string>();
+        private static StyleSheet _styleSheet;
+
+        /// <summary>Adds the module list stylesheet (tokens + classes) to the element.</summary>
+        public static void ApplyStyles(VisualElement element)
+        {
+            if (_styleSheet == null)
+            {
+                foreach (var guid in AssetDatabase.FindAssets("ModuleList t:StyleSheet"))
+                {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!path.Contains("com.fixer33.ui-core")) continue;
+                    _styleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(path);
+                    break;
+                }
+            }
+
+            if (_styleSheet != null && !element.styleSheets.Contains(_styleSheet))
+                element.styleSheets.Add(_styleSheet);
+        }
+
+        public static VisualElement CreateRoot()
+        {
+            var root = new VisualElement();
+            root.AddToClassList("uic-root");
+            ApplyStyles(root);
+            return root;
+        }
+
+        public static Label CreateCaption(string text)
+        {
+            var label = new Label(text);
+            label.AddToClassList("uic-caption");
+            return label;
+        }
+
+        /// <summary>Row with the state's Enabled checkbox and its value. Value is dimmed when unchecked.</summary>
+        public static void CreateStateField(VisualElement root, SerializedProperty property, string label, string caption)
+        {
+            if (property == null) return;
+
+            if (root.Q("states-caption") == null)
+            {
+                var cap = CreateCaption(caption);
+                cap.name = "states-caption";
+                root.Add(cap);
+            }
+
+            var container = new VisualElement();
+            container.AddToClassList("uic-state-row");
+
+            var enabledProp = property.FindPropertyRelative("Enabled");
+            var valueProp = property.FindPropertyRelative("Value");
+
+            var toggle = new PropertyField(enabledProp, "");
+            toggle.AddToClassList("uic-state-row__toggle");
+
+            var field = new PropertyField(valueProp, label);
+            field.style.flexGrow = 1;
+
+            void Sync(bool enabled)
+            {
+                field.SetEnabled(enabled);
+                container.EnableInClassList("uic-state-row--off", !enabled);
+            }
+
+            Sync(enabledProp.boolValue);
+            toggle.RegisterValueChangeCallback(evt => Sync(evt.changedProperty.boolValue));
+
+            container.Add(toggle);
+            container.Add(field);
+            root.Add(container);
+        }
 
         public static void CreateModuleList(VisualElement root, SerializedProperty listProperty, Type baseModuleType, string title)
         {
+            ApplyStyles(root);
             var container = new VisualElement();
-            container.style.marginTop = 10;
-            container.style.borderTopWidth = 1;
-            container.style.borderTopColor = Color.gray;
-            container.style.paddingTop = 5;
 
             var headerRow = new VisualElement();
-            headerRow.style.flexDirection = FlexDirection.Row;
-            headerRow.style.justifyContent = Justify.SpaceBetween;
-            headerRow.style.marginBottom = 5;
+            headerRow.AddToClassList("uic-section-header");
 
             var label = new Label(title);
-            label.style.unityFontStyleAndWeight = FontStyle.Bold;
-            label.style.fontSize = 14;
+            label.AddToClassList("uic-section-title");
             headerRow.Add(label);
 
             var collapseAllButton = new Button(() => {
@@ -37,6 +103,8 @@ namespace UI.Editor
                 }
                 RebuildList(container.Q("list-container"), listProperty, baseModuleType);
             }) { text = "Collapse All" };
+            collapseAllButton.AddToClassList("uic-btn");
+            collapseAllButton.AddToClassList("uic-btn--ghost");
             headerRow.Add(collapseAllButton);
 
             container.Add(headerRow);
@@ -49,11 +117,13 @@ namespace UI.Editor
             refreshList();
 
             var addButton = new Button(() => ShowAddModuleMenu(listProperty, baseModuleType, refreshList)) { text = "Add Module" };
+            addButton.AddToClassList("uic-btn");
+            addButton.AddToClassList("uic-btn--primary");
             container.Add(addButton);
 
             root.Add(container);
             root.Bind(listProperty.serializedObject);
-            
+
             // Rebuild only if array size changes (e.g. undo/redo of add/remove)
             var lastArraySize = listProperty.arraySize;
             root.schedule.Execute(() => {
@@ -85,37 +155,45 @@ namespace UI.Editor
                 var property = listProperty.GetArrayElementAtIndex(index);
                 string key = GetPropertyKey(property);
                 bool isCollapsed = _collapsedModules.Contains(key);
-                
-                var box = new Box();
-                box.style.marginBottom = 10;
-                box.style.paddingTop = 5;
-                box.style.paddingBottom = 5;
-                box.style.paddingLeft = 5;
-                box.style.paddingRight = 5;
-                
+
+                // Validation
+                bool isValid = true;
+                string error = null;
+                var module = property.managedReferenceValue;
+                if (module != null)
+                {
+                    var isValidMethod = module.GetType().GetMethod("IsValid");
+                    if (isValidMethod != null)
+                    {
+                        object[] args = new object[] { null };
+                        isValid = (bool)isValidMethod.Invoke(module, args);
+                        error = (string)args[0];
+                    }
+                }
+
+                var box = new VisualElement();
+                box.AddToClassList("uic-module");
+                if (!isValid) box.AddToClassList("uic-module--invalid");
+
                 var header = new VisualElement();
-                header.style.flexDirection = FlexDirection.Row;
-                header.style.justifyContent = Justify.SpaceBetween;
-                header.style.marginBottom = 5;
-                header.style.backgroundColor = new Color(0.2f, 0.2f, 0.2f, 0.2f);
-                header.style.paddingLeft = 5;
+                header.AddToClassList("uic-module__header");
+                if (!isCollapsed) header.AddToClassList("uic-module__header--open");
 
-                var leftHeader = new VisualElement();
-                leftHeader.style.flexDirection = FlexDirection.Row;
-
-                var foldoutToggle = new Button(() => {
+                Action toggleFold = () => {
                     if (_collapsedModules.Contains(key))
                         _collapsedModules.Remove(key);
                     else
                         _collapsedModules.Add(key);
                     RebuildList(container, listProperty, baseModuleType);
-                }) { text = isCollapsed ? "▶" : "▼" };
-                foldoutToggle.style.width = 20;
-                foldoutToggle.style.backgroundColor = Color.clear;
-                foldoutToggle.style.borderLeftWidth = 0;
-                foldoutToggle.style.borderRightWidth = 0;
-                foldoutToggle.style.borderTopWidth = 0;
-                foldoutToggle.style.borderBottomWidth = 0;
+                };
+
+                var leftHeader = new VisualElement();
+                leftHeader.AddToClassList("uic-module__left");
+                // Clicking anywhere on the title area folds / unfolds (chevron is a plain button inside it)
+                leftHeader.RegisterCallback<ClickEvent>(_ => toggleFold());
+
+                var foldoutToggle = new Label(isCollapsed ? "▶" : "▼");
+                foldoutToggle.AddToClassList("uic-chevron");
                 leftHeader.Add(foldoutToggle);
 
                 string typeName = "Missing Type";
@@ -123,15 +201,22 @@ namespace UI.Editor
                 {
                     typeName = property.managedReferenceFullTypename.Split(' ').Last().Split('.').Last();
                 }
-                
+
                 var typeLabel = new Label(typeName);
-                typeLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-                typeLabel.style.alignSelf = Align.Center;
+                typeLabel.AddToClassList("uic-module__title");
                 leftHeader.Add(typeLabel);
+
+                if (!isValid && isCollapsed)
+                {
+                    var badge = new Label("Invalid");
+                    badge.AddToClassList("uic-badge");
+                    leftHeader.Add(badge);
+                }
                 header.Add(leftHeader);
 
                 var controls = new VisualElement();
                 controls.style.flexDirection = FlexDirection.Row;
+                controls.style.flexShrink = 0;
 
                 var upButton = new Button(() => {
                     MoveItem(listProperty, index, -1, () => RebuildList(container, listProperty, baseModuleType));
@@ -139,57 +224,57 @@ namespace UI.Editor
                 var downButton = new Button(() => {
                     MoveItem(listProperty, index, 1, () => RebuildList(container, listProperty, baseModuleType));
                 }) { text = "▼" };
-                var removeButton = new Button(() => 
+                var removeButton = new Button(() =>
                 {
                     listProperty.serializedObject.Update();
                     if (index < listProperty.arraySize)
                     {
                         listProperty.DeleteArrayElementAtIndex(index);
-                        
+
                         if (index < listProperty.arraySize && listProperty.GetArrayElementAtIndex(index).managedReferenceValue == null)
                         {
                             listProperty.DeleteArrayElementAtIndex(index);
                         }
-                        
+
                         listProperty.serializedObject.ApplyModifiedProperties();
                         RebuildList(container, listProperty, baseModuleType);
                     }
-                }) { text = "X" };
+                }) { text = "✕" };
 
-                upButton.style.width = 20;
-                downButton.style.width = 20;
-                removeButton.style.width = 20;
+                upButton.AddToClassList("uic-icon-btn");
+                downButton.AddToClassList("uic-icon-btn");
+                removeButton.AddToClassList("uic-icon-btn");
 
                 controls.Add(upButton);
                 controls.Add(downButton);
                 controls.Add(removeButton);
                 header.Add(controls);
-                
+
                 box.Add(header);
 
                 if (!isCollapsed)
                 {
-                    // Validation Warning
-                    var module = property.managedReferenceValue;
-                    if (module != null)
+                    var body = new VisualElement();
+                    body.AddToClassList("uic-module__body");
+
+                    if (!isValid)
                     {
-                        var isValidMethod = module.GetType().GetMethod("IsValid");
-                        if (isValidMethod != null)
-                        {
-                            object[] args = new object[] { null };
-                            bool isValid = (bool)isValidMethod.Invoke(module, args);
-                            if (!isValid)
-                            {
-                                var warning = new HelpBox((string)args[0], HelpBoxMessageType.Error);
-                                box.Add(warning);
-                            }
-                        }
+                        var warning = new VisualElement();
+                        warning.AddToClassList("uic-error");
+                        var icon = new Label("⚠");
+                        icon.AddToClassList("uic-error__icon");
+                        var text = new Label(error);
+                        text.AddToClassList("uic-error__text");
+                        warning.Add(icon);
+                        warning.Add(text);
+                        body.Add(warning);
                     }
 
                     var propertyField = new PropertyField(property);
                     propertyField.label = "";
                     propertyField.BindProperty(property);
-                    box.Add(propertyField);
+                    body.Add(propertyField);
+                    box.Add(body);
                 }
 
                 container.Add(box);
@@ -215,7 +300,7 @@ namespace UI.Editor
 
             foreach (var type in types)
             {
-                menu.AddItem(new GUIContent(type.Name), false, () => 
+                menu.AddItem(new GUIContent(type.Name), false, () =>
                 {
                     int index = listProperty.arraySize;
                     listProperty.InsertArrayElementAtIndex(index);

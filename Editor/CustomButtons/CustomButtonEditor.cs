@@ -12,7 +12,7 @@ namespace UI.Editor.CustomButtons
     {
         public override VisualElement CreateInspectorGUI()
         {
-            var root = new VisualElement();
+            var root = ModuleListEditorHelper.CreateRoot();
 
             // Draw base properties
             var iterator = serializedObject.GetIterator();
@@ -40,7 +40,7 @@ namespace UI.Editor.CustomButtons
 
             // Draw modules
             var modulesProp = serializedObject.FindProperty("_visualComponents");
-            ModuleListEditorHelper.CreateModuleList(root, modulesProp, typeof(ICustomButtonVisualComponent), "Visual Components (Modules)");
+            ModuleListEditorHelper.CreateModuleList(root, modulesProp, typeof(ICustomButtonVisualComponent), "Modules");
 
             return root;
         }

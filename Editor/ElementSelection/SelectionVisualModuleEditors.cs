@@ -78,40 +78,12 @@ namespace UI.Editor.ElementSelection
     {
         public static void CreateStateField(VisualElement root, SerializedProperty property, string label)
         {
-            if (property == null) return;
-
-            var container = new VisualElement();
-            container.style.flexDirection = FlexDirection.Row;
-            container.style.alignItems = Align.Center;
-            container.style.marginTop = 2;
-
-            var enabledProp = property.FindPropertyRelative("Enabled");
-            var valueProp = property.FindPropertyRelative("Value");
-
-            var toggle = new PropertyField(enabledProp, "");
-            toggle.style.width = 20;
-            
-            var field = new PropertyField(valueProp, label);
-            field.style.flexGrow = 1;
-            
-            // Sync enabled state
-            field.SetEnabled(enabledProp.boolValue);
-            toggle.RegisterValueChangeCallback(evt => {
-                field.SetEnabled(evt.changedProperty.boolValue);
-            });
-
-            container.Add(toggle);
-            container.Add(field);
-            root.Add(container);
+            ModuleListEditorHelper.CreateStateField(root, property, label, "OPTIONAL STATES");
         }
 
         public static void DrawAnimationSettings(VisualElement root, SerializedProperty property)
         {
-            var animHeader = new Label("Animation");
-            animHeader.style.unityFontStyleAndWeight = FontStyle.Bold;
-            animHeader.style.marginTop = 10;
-            animHeader.style.marginBottom = 2;
-            root.Add(animHeader);
+            root.Add(ModuleListEditorHelper.CreateCaption("ANIMATION"));
 
             root.Add(new PropertyField(property.FindPropertyRelative("_animate")));
             root.Add(new PropertyField(property.FindPropertyRelative("_duration")));

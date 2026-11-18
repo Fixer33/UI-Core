@@ -11,7 +11,7 @@ namespace UI.Editor.ElementSelection
     {
         public override VisualElement CreateInspectorGUI()
         {
-            var root = new VisualElement();
+            var root = ModuleListEditorHelper.CreateRoot();
 
             // Draw base properties
             var iterator = serializedObject.GetIterator();
@@ -22,7 +22,13 @@ namespace UI.Editor.ElementSelection
                 if (iterator.name == "_modules" || iterator.name == "m_Script")
                     continue;
 
-                root.Add(new PropertyField(iterator));
+                if (iterator.name == "_isSelectedByDefault")
+                    root.Add(ModuleListEditorHelper.CreateCaption("SETTINGS"));
+
+                var field = new PropertyField(iterator);
+                if (iterator.name == "_events")
+                    field.AddToClassList("uic-events");
+                root.Add(field);
             }
 
             // Draw modules
