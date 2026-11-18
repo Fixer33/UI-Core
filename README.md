@@ -64,5 +64,10 @@ public class MainMenuView : UICanvasView
 }
 ```
 
+## Documentation
+
+- [Package Description](Documentation/Package%20Description.md): architecture, public API, dependencies, editor tools, samples and current state.
+- [Open Questions](Documentation/Open%20Questions.md): unclear or suspicious points found while documenting the package.
+
 ## License
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
