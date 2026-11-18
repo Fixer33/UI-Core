@@ -18,7 +18,7 @@
 
 ## View bases
 
-9. **`UIToolkitView` initialisation (fixed in source, not yet verified in Unity).** `Awake` used to return before initialisation when the view was a child of `UIManager`, so `[ElementQuery]`, `[ForPlatforms]`, the injected style sheet and the "shown" callback never ran. Initialisation now runs for every view; only registration is skipped under the manager.
+9. **`UIToolkitView` initialisation (fix in source; deferred, no plans to use `UIToolkitView` for now).** `Awake` used to return before initialisation when the view was a child of `UIManager`, so `[ElementQuery]`, `[ForPlatforms]`, the injected style sheet and the "shown" callback never ran. Initialisation now runs for every view; only registration is skipped under the manager.
 10. **`UIToolkitView` double "shown".** `ShowInstant` calls `NotifyShown` directly and `OnEnable` also schedules `AnimationCompleted` → `NotifyShown` (when initialised). Should instant show notify once?
 11. **`UIToolkitView.Awake` is `protected` but not `virtual`** (unlike `UICanvasView`). Subclasses that declare `Awake` hide it. Intended?
 12. **Unused fields.** `_isObjectAlive` in both view bases is never used. Safe to remove?
@@ -70,4 +70,4 @@
 
 1. **Early `return` while hiding higher layers — intended, not a bug.** In `ShowViewAsync(Type, ...)`, `_canBeShown` is set to `false`, then the loop over higher layers does `return` when a higher-layer view is alive but not visible, so the new view is not shown and `CanBeShown` stays false. The author confirmed this is intended behaviour.
 2. **Back navigation stack — planned for the future, not now.** `PreviousMainView` holds a single view and `UICanvasView.BackToPreviousView` has a TODO to turn it into a stack. The author confirmed a stack is planned for a later version; the single slot stays for now. (Whether popups/other layers should take part is still open and will be decided when the stack is built.)
-14. **View extensions are not found — fixed in source, not yet verified in Unity.** Views previously collected extensions with `GetComponents<IViewExtension>()`, but `ViewExtensionBase<TView>` and `ViewExtensionBase` implement only `IViewExtension<TView>`, so their callbacks were never invoked. Views now look up `IViewExtension<IView>`, which these classes match through the covariance of `IViewExtension<out TView>`.
+14. **View extensions are not found — fixed and verified in Unity.** A probe confirmed that `GetComponents<IViewExtension<IView>>()` finds a `ViewExtensionBase<IView>` subclass and that its `OnShowStart` runs. Views previously collected extensions with `GetComponents<IViewExtension>()`, but `ViewExtensionBase<TView>` and `ViewExtensionBase` implement only `IViewExtension<TView>`, so their callbacks were never invoked. Views now look up `IViewExtension<IView>`, which these classes match through the covariance of `IViewExtension<out TView>`.
