@@ -1,3 +1,17 @@
+## [1.6.1] - 2026-11-20
+
+### Added
+- Package documentation (`Documentation/Package Description.md`, `Usage Guide.md`, `Open Questions.md`) and a link to it in the README.
+- `Hyperlink` and `RestoreBtn` utility elements.
+- `Editor/Styles/ModuleList.uss` stylesheet for the visual module list.
+
+### Changed
+- Restyled the `CustomButton` and `SelectableElement` inspectors and the visual module list.
+
+### Fixed
+- `UIToolkitView` initialisation when placed under `UIManager`.
+- View extension lookup in `UICanvasView` and `UIToolkitView` now uses `IViewExtension<IView>`.
+
 ## [1.6.0]
 
 ### Added
