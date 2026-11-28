@@ -3,7 +3,6 @@
     "rootNamespace": "UI",
     "references": [
         "com.fixer33.core",
-        "com.fixer33.platform-services",
         "Zenject",
         "Unity.TextMeshPro",
         "UniTask"

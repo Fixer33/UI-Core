@@ -13,7 +13,7 @@ UI Core is the shared UI foundation of the author's (GitHub `Fixer33`) family of
 - a **Zenject installer** (`UIInstaller`) that builds the whole UI hierarchy at startup;
 - **view extensions**, **declarative navigation buttons** and **view collection overrides** (per platform / screen ratio prefab sets);
 - a **selectable element** system and a **custom button** whose visuals are configured through serializable modules, including a "premium" (locked behind a purchase) state;
-- two small utility components (`Hyperlink`, `RestoreBtn`).
+- a small utility component (`Hyperlink`). `RestoreBtn` moved to `com.fixer33.platform-services` in 1.8.0.
 
 Audience: Unity developers building mobile/PC/WebGL games with Zenject and the `com.fixer33.core` service layer (IAP, ads, platform helpers). The package assumes that stack; it is not a standalone UI library.
 
@@ -41,7 +41,7 @@ Runtime/
   CustomButtons/                    UI.CustomButtons: CustomButton, CustomButtonModule, *VC classes,
                                     ICustomButtonVisualComponent, ICustomButtonAnimatedVisualComponent,
                                     CustomButtonVisualState, CustomButtonState<T>
-  UtilityElements/                  UI.UtilityElements: Hyperlink, RestoreBtn
+  UtilityElements/                  UI.UtilityElements: Hyperlink
 Editor/                             UI.Editor: inspectors and property drawers (UI Toolkit)
 Samples~/                           Two importable samples (see section 6)
 ```
@@ -117,7 +117,7 @@ When the `_isPremium` flag is set, the element subscribes to core's `IAP.Initial
 ### 2.8 Utility elements (`UI.UtilityElements`)
 
 - `Hyperlink` (requires `Button`): opens `LinkInstaller.GetLink(LinkId)` from core.
-- `RestoreBtn` (requires `Button`): calls `IAP.RestorePurchase` from core.
+- Premium state (`CustomButton`, `SelectableElement`) reads core's `PremiumStatus`; ad requests use core's `AutomaticAdRequest` (1.8.0). Both do nothing without `com.fixer33.platform-services`.
 
 ## 3. Public API surface and extension points
 

@@ -44,6 +44,7 @@
 
 23. **What does `new AutomaticAdRequest(true).Invoke()` do on a premium click?** It is defined in `com.fixer33.core`; the reading here is "open the paywall / show an ad" (assumed).
 24. **Compilation without optional core services.** `CustomButton`, `SelectableElement`, `RestoreBtn` reference `IAP` directly, and `UICanvasView<T>` references `AutomaticAdRequest`. If core compiles these types only under certain define symbols, UI Core would not compile without them. Are they always available in core?
+    - **Answered (1.8.0):** UI Core now uses only core's SDK-free hooks (`PremiumStatus`, `AutomaticAdRequest`); `RestoreBtn` moved to `com.fixer33.platform-services`.
 
 ## Dependencies and packaging
 

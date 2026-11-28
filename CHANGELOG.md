@@ -1,3 +1,10 @@
+## [1.8.0] - 2026-11-28
+
+### Changed
+- No longer depends on `com.fixer33.platform-services`; requires core 3.1.0 only. Premium buttons and selectable elements read `Core.Services.Monetization.PremiumStatus`; ad requests use core's `AutomaticAdRequest`. With platform-services installed, behaviour is the same as before; without it, premium items stay in their locked state and ad requests do nothing (as when IAP was not initialized).
+- `RestoreBtn` moved to `com.fixer33.platform-services` (same GUID and namespace).
+- The "Additional Canvas Views" sample (Paywall, SubscriptionButton) needs `com.fixer33.platform-services`.
+
 ## [1.7.0] - 2026-11-28
 
 ### Changed

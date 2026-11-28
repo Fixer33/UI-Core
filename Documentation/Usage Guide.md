@@ -329,7 +329,7 @@ Tick *Is Premium* on a `CustomButton` or `SelectableElement`. While core's `IAP.
 ### 3.13 Utility components
 
 - `Hyperlink` (needs `Button`): opens `LinkInstaller.GetLink(_linkId)` from core.
-- `RestoreBtn` (needs `Button`): calls `IAP.RestorePurchase` from core.
+- `RestoreBtn` moved to `com.fixer33.platform-services` in 1.8.0. Premium state reads `Core.Services.Monetization.PremiumStatus`; install platform-services for IAP-driven premium and ads.
 
 ---
 

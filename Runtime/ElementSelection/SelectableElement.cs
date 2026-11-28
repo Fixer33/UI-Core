@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using Core.Services.Ads;
-using Core.Services.Purchasing;
+using Core.Services.Monetization;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -63,8 +63,7 @@ namespace UI.ElementSelection
             if (_group)
                 _group.RegisterElement(this);
 
-            IAP.Initialized += OnIAPEvent;
-            IAP.PremiumPurchased += OnIAPEvent;
+            PremiumStatus.Changed += OnIAPEvent;
             UpdatePremiumState();
         }
 
@@ -73,8 +72,7 @@ namespace UI.ElementSelection
             if (_group)
                 _group.DeRegisterElement(this);
 
-            IAP.Initialized -= OnIAPEvent;
-            IAP.PremiumPurchased -= OnIAPEvent;
+            PremiumStatus.Changed -= OnIAPEvent;
         }
 
         private void OnIAPEvent()
@@ -92,7 +90,7 @@ namespace UI.ElementSelection
                 return;
             }
 
-            bool hasPremium = IAP.IsInitialized && IAP.IsPremiumPurchased();
+            bool hasPremium = PremiumStatus.IsOwned;
             _isInPremiumState = !hasPremium;
 
             UpdateModulesPremiumState();

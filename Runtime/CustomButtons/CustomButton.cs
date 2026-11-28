@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using Core.Services.Ads;
-using Core.Services.Purchasing;
+using Core.Services.Monetization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,16 +24,14 @@ namespace UI.CustomButtons
         protected override void OnEnable()
         {
             base.OnEnable();
-            IAP.Initialized += OnIAPEvent;
-            IAP.PremiumPurchased += OnIAPEvent;
+            PremiumStatus.Changed += OnIAPEvent;
             UpdatePremiumState();
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            IAP.Initialized -= OnIAPEvent;
-            IAP.PremiumPurchased -= OnIAPEvent;
+            PremiumStatus.Changed -= OnIAPEvent;
         }
 
         private void OnIAPEvent()
@@ -50,7 +48,7 @@ namespace UI.CustomButtons
                 return;
             }
             
-            bool hasPremium = IAP.IsInitialized && IAP.IsPremiumPurchased();
+            bool hasPremium = PremiumStatus.IsOwned;
             _isInPremiumState = !hasPremium;
             
             if (_isInPremiumState)
