@@ -1,3 +1,8 @@
+## [1.7.0] - 2026-11-28
+
+### Changed
+- Requires `com.fixer33.core` 3.0.0 and the new `com.fixer33.platform-services` 1.0.0: premium buttons, ad requests on view show and `RestoreBtn` use the purchasing and ads services that moved out of core. Behaviour is unchanged.
+
 ## [1.6.1] - 2026-11-20
 
 ### Added

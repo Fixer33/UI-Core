@@ -1,11 +1,12 @@
 {
   "name": "com.fixer33.ui-core",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "displayName": "UI Core",
   "description": "Core package for UI elements",
   "unity": "6000.0",
   "dependencies": {
-    "com.fixer33.core": "2.2.4"
+    "com.fixer33.core": "3.0.0",
+    "com.fixer33.platform-services": "1.0.0"
   },
   "author": {
     "name": "Fixer33",
