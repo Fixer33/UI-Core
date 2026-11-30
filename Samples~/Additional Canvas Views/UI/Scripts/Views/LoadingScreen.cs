@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Cysharp.Threading.Tasks;
 using TMPro;
 using UI.ViewBases;
@@ -16,7 +16,9 @@ namespace UI.Views
         [field: SerializeField] public float TrueLoadSpeed {get; private set; } = 1;
     }
     
-    public class LoadingScreen : UICanvasView<LoadingScreenParams>
+    /// <summary>Loading screen. As a transition view of the game states it shows the real progress
+    /// (<see cref="ITransitionProgressView"/>); shown any other way it fakes progress up to FakeLoadTarget.</summary>
+    public class LoadingScreen : UICanvasView<LoadingScreenParams>, ITransitionProgressView
     {
         [SerializeField] private Slider _loadingBar;
         [Header("Background switching")]
@@ -36,12 +38,13 @@ namespace UI.Views
         private int _activeHint = -1;
         private float _bgChangeTimer;
         private int _activeBg = -1;
+        private float? _reportedProgress;
 
-        public override bool IsVisible() => gameObject.activeSelf;
+        public void SetProgress(float progress) => _reportedProgress = Mathf.Clamp01(progress);
 
         protected override void ShowVisually(Action onComplete = null)
         {
-            gameObject.SetActive(true);
+            SetVisible(true);
             onComplete?.Invoke();
         }
 
@@ -52,18 +55,20 @@ namespace UI.Views
                 _loadingBar.value = Mathf.Clamp(_loadingBar.value + Parameters.TrueLoadSpeed * Time.unscaledDeltaTime, 0, 1);
                 await UniTask.DelayFrame(1);
             }
-            gameObject.SetActive(false);
+            SetVisible(false);
+            _reportedProgress = null;
             onComplete?.Invoke();
         }
 
         protected override void ShowInstantVisually()
         {
-            gameObject.SetActive(true);
+            SetVisible(true);
         }
 
         protected override void HideInstantVisually()
         {
-            gameObject.SetActive(false);
+            SetVisible(false);
+            _reportedProgress = null;
         }
 
         protected override void OnShowStart()
@@ -77,7 +82,12 @@ namespace UI.Views
 
         private void Update()
         {
-            _loadingBar.value = Mathf.Lerp(_loadingBar.value, Parameters.FakeLoadTarget, Parameters.FakeLoadSpeed * Time.unscaledDeltaTime);
+            // Hidden views stay active (only their canvas is off), so skip the work while hidden
+            if (IsVisible() == false)
+                return;
+
+            var target = _reportedProgress ?? Parameters.FakeLoadTarget;
+            _loadingBar.value = Mathf.Lerp(_loadingBar.value, target, Parameters.FakeLoadSpeed * Time.unscaledDeltaTime);
 
             _dotChangeTimer -= Time.unscaledDeltaTime;
             if (_dotChangeTimer <= 0)

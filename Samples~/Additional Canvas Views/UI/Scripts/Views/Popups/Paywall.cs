@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Core.Services.Ads;
 using Core.Services.Purchasing;
 using Core.Services.Purchasing.Products;
@@ -100,10 +100,13 @@ namespace UI.Views.Popups
 
         #endregion
 
-        private void OnValidate()
+#if UNITY_EDITOR
+        protected override void OnValidate()
         {
+            base.OnValidate();
             _defaultSubBtn = Mathf.Clamp(_defaultSubBtn, 0, _subBtns.Length);
         }
+#endif
 
         public PaywallType PaywallType => PaywallType.Default;
     }

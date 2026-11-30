@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DG.Tweening;
 using UnityEngine;
 
@@ -23,7 +23,7 @@ namespace UI.ViewBases
 
         protected override void ShowVisually(Action onComplete = null)
         {
-            SetActive(true);
+            SetVisible(true);
             _canvasGroup.DOKill();
             _canvasGroup.DOFade(1, Parameters.AppearanceTime).SetUpdate(true).OnComplete(() =>
             {
@@ -40,7 +40,7 @@ namespace UI.ViewBases
             _canvasGroup.DOKill();
             _canvasGroup.DOFade(0, Parameters.AppearanceTime).SetUpdate(true).OnComplete(() =>
             {
-                SetActive(false);
+                SetVisible(false);
                 onComplete?.Invoke();
             });
         }
@@ -50,7 +50,7 @@ namespace UI.ViewBases
             _canvasGroup.alpha = 1;
             _canvasGroup.interactable = true;
             _canvasGroup.blocksRaycasts = true;
-            SetActive(true);
+            SetVisible(true);
         }
 
         protected override void HideInstantVisually()
@@ -58,7 +58,7 @@ namespace UI.ViewBases
             _canvasGroup.alpha = 0;
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
-            SetActive(false);
+            SetVisible(false);
         }
 
         public override bool IsVisible()

@@ -20,7 +20,7 @@ namespace UI.ViewBases
         protected override void ShowVisually(Action onComplete = null)
         {
             _animation?.Kill();
-            SetActive(true);
+            SetVisible(true);
             
             _animation = DOTween.Sequence().SetUpdate(true);
             foreach (var panel in Parameters.Panels)
@@ -54,7 +54,7 @@ namespace UI.ViewBases
             {
                 _animation = null;
                 onComplete?.Invoke();
-                SetActive(false);
+                SetVisible(false);
             });
         }
 
@@ -67,14 +67,14 @@ namespace UI.ViewBases
                 panel.DOScaleX(1, 0).SetUpdate(true);
                 panel.DOScaleY(1, 0).SetUpdate(true);
             }
-            SetActive(true);
+            SetVisible(true);
         }
 
         protected override void HideInstantVisually()
         {
             _animation?.Kill();
             _animation = null;
-            SetActive(false);
+            SetVisible(false);
         }
 
         public override bool IsVisible() => base.IsVisible() && _animation == null;

@@ -23,12 +23,12 @@ namespace UI.ViewBases
 
         protected override void ShowInstantVisually()
         {
-            SetActive(true);
+            SetVisible(true);
         }
 
         protected override void HideInstantVisually()
         {
-            SetActive(false);
+            SetVisible(false);
         }
     }
 }

@@ -1,11 +1,12 @@
 {
   "name": "com.fixer33.ui-core",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "displayName": "UI Core",
-  "description": "Core package for UI elements",
+  "description": "UI package: a view service for game states (views per state loaded lazily through Addressables, prefab variants per platform and screen layout, project-defined UI layers, back-stacks), canvas view bases, custom buttons and selectable elements. Keeps the legacy UIManager/UIInstaller.",
   "unity": "6000.0",
   "dependencies": {
-    "com.fixer33.core": "3.1.0"
+    "com.fixer33.core": "4.0.0",
+    "com.unity.addressables": "2.8.1"
   },
   "author": {
     "name": "Fixer33",
@@ -20,7 +21,7 @@
     },
     {
       "displayName": "Additional Canvas Views",
-      "description": "Contains additional canvas view implementations (Internet Popup, Paywall, Quit Popup, Loading screen). These require Basic Canvas Views",
+      "description": "Contains additional canvas view implementations (Internet Popup, Paywall, Quit Popup, Loading screen with transition progress). These require Basic Canvas Views",
       "path": "Samples~/Additional Canvas Views"
     }
   ]

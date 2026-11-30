@@ -5,7 +5,9 @@
         "com.fixer33.core",
         "Zenject",
         "Unity.TextMeshPro",
-        "UniTask"
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

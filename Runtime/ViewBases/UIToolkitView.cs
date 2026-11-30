@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Zenject;
 
+#pragma warning disable CS0618 // Works with the legacy UIManager too
+
 namespace UI.ViewBases
 {
     [DefaultExecutionOrder(100)]
@@ -62,7 +64,8 @@ namespace UI.ViewBases
         protected void Awake()
         {
             _extensions = GetComponents<IViewExtension<IView>>();
-            _isInHierarchy = GetComponentInParent<UIManager>() != null;
+            // Under the legacy UIManager, or made by the view service: nothing to register
+            _isInHierarchy = GetComponentInParent<UIManager>() != null || GetComponentInParent<ViewServiceRoot>(true) != null;
             // Initialisation must run for views under UIManager too; only registration is skipped there.
             // Element queries and platform fields are resolved lazily in OnEnable.
             _isInitialized = true;
@@ -360,4 +363,4 @@ namespace UI.ViewBases
             return PlatformUtility.IsForCurrentPlatform(Platforms);
         }
     }
-}
+}

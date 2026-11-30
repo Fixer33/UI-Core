@@ -1,8 +1,13 @@
 using System.Linq;
 using UnityEngine;
 
+#pragma warning disable CS0618 // The legacy API refers to itself
+
 namespace UI
 {
+    /// <summary>Legacy: a set of replacement prefabs for <c>UIInstaller</c>, chosen by <see cref="CanBeUsed"/>.</summary>
+    [System.Obsolete("Replaced by ViewVariant: give a ViewEntry one variant per platform and screen layout " +
+                     "(ViewVariant.Platforms and ViewVariant.Layout). See Documentation/Migration 1.x to 2.0.md in com.fixer33.ui-core.")]
     public abstract class UIViewCollectionOverrideBase : ScriptableObject
     {
         [SerializeField] private GameObject[] _viewPrefabOverrides;

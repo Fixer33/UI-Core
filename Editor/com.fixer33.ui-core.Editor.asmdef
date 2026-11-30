@@ -3,6 +3,10 @@
     "rootNamespace": "UI.Editor",
     "references": [
         "com.fixer33.ui-core",
+        "com.fixer33.core",
+        "com.fixer33.core.Editor",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
         "UnityEditor.UI"
     ],
     "includePlatforms": [

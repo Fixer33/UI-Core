@@ -7,14 +7,15 @@ Foundational abstractions and base classes for building modular UI systems in Un
 
 ## Features
 
+- View service for game states (`IViewService`, 2.0.0): views per state, loaded lazily through Addressables and released when the state ends, prefab variants per platform and screen layout, project-defined UI layers (Project Settings → Fixer33 → UI Layers), awaited show/hide queue and back-stack per layer.
 - View lifecycle with events: `Show`, `Hide`, `ShowInstant`, `HideInstant`, and visibility notifications.
-- Canvas Views that properly toggle both `GameObject` and `Canvas.enabled` for accurate visibility.
+- Canvas Views, each its own root Canvas, hidden by disabling the canvas and raycasters (the GameObject stays active).
 - View Extensions system: implement `IViewExtension` or inherit `ViewExtensionBase` to hook into view lifecycle.
 - Navigation Attributes: `ViewShowButtonAttribute` for automatic view navigation via UI Buttons.
 - Modular `SelectableElement` and `CustomButton` with a serializable module system for flexible visual transitions.
 - Integrated UIToolkit editors for managing visual modules directly on components.
 - Selectable groups with on-demand initialization to avoid unnecessary setup.
-- View Collection Overrides for platform and screen-ratio specific view selection.
+- View variants (and the legacy View Collection Overrides) for platform and screen-ratio specific prefabs.
 - Standalone animation system for visual transitions, supporting DOTween-independent logic.
 
 ## Installation
@@ -66,6 +67,8 @@ public class MainMenuView : UICanvasView
 
 ## Documentation
 
+- [Usage Guide](Documentation/Usage%20Guide.md): setup with game states, navigation, layers, variants, pitfalls.
+- [Migration 1.x to 2.0](Documentation/Migration%201.x%20to%202.0.md): moving a project from `UIInstaller` / `UIManager` to game states and the view service, with the old-to-new API mapping.
 - [Package Description](Documentation/Package%20Description.md): architecture, public API, dependencies, editor tools, samples and current state.
 - [Open Questions](Documentation/Open%20Questions.md): unclear or suspicious points found while documenting the package.
 

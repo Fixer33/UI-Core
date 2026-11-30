@@ -1,0 +1,34 @@
+{
+    "name": "com.fixer33.ui-core.Editor.Tests",
+    "rootNamespace": "UI.Editor.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "com.fixer33.ui-core",
+        "com.fixer33.ui-core.Tests.Views",
+        "com.fixer33.core",
+        "com.fixer33.core.Editor",
+        "com.fixer33.ui-core.Editor",
+        "Zenject",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.ResourceManager"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Zenject-usage.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

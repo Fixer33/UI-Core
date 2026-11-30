@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace UI.ViewBases
@@ -32,7 +32,7 @@ namespace UI.ViewBases
             _onComplete = onComplete;
             _isAnimating = true;
 
-            SetActive(true);
+            SetVisible(true);
             _animator.SetFloat(AnimatorSpeedId, Parameters.VisibilityAnimSpeedMultiplier);
             _animator.SetBool(AnimatorBoolId, true);
         }
@@ -48,7 +48,7 @@ namespace UI.ViewBases
 
             _onComplete = () =>
             {
-                SetActive(false);
+                SetVisible(false);
                 onComplete?.Invoke();
             };
             _animator.SetBool(AnimatorBoolId, false);
@@ -57,7 +57,7 @@ namespace UI.ViewBases
 
         protected override void ShowInstantVisually()
         {
-            SetActive(true);
+            SetVisible(true);
             _animator.SetBool(AnimatorBoolId, true);
             _animator.Play(AnimatorOpenStateName);
             _isVisible = true;
@@ -67,7 +67,7 @@ namespace UI.ViewBases
         {
             _animator.SetBool(AnimatorBoolId, false);
             _isVisible = false;
-            SetActive(false);
+            SetVisible(false);
         }
 
         public override bool IsVisible()
