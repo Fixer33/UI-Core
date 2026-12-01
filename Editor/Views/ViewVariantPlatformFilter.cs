@@ -25,13 +25,15 @@ namespace UI.Editor
     /// <c>Library/Fixer33/ViewVariantFilter.json</c> first, so a failed build, a crash or a domain reload can't lose
     /// them: they are restored after the build, on the next editor tick after a failed one, and on editor load.
     /// </remarks>
-    public sealed class ViewVariantPlatformFilter : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+    public sealed class ViewVariantPlatformFilter : BuildPlayerProcessor, IPostprocessBuildWithReport
     {
         private static string BackupPath => Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? ".",
             "Library", "Fixer33", "ViewVariantFilter.json");
 
-        /// <summary>After the Addressables setup (-30), before the content check (-10) and Addressables' build (1).</summary>
-        public int callbackOrder => -20;
+        /// <summary>A <see cref="BuildPlayerProcessor"/> step: Addressables builds the content in its own
+        /// <c>PrepareForBuild</c> (order 1), before any <c>IPreprocessBuildWithReport</c> callback, so the entries have to
+        /// be out by then. After the Addressables setup (-30).</summary>
+        public override int callbackOrder => -20;
 
         /// <summary>One entry taken out of a group.</summary>
         [Serializable]
@@ -68,7 +70,7 @@ namespace UI.Editor
                 Restore(AddressableAssetSettingsDefaultObject.GetSettings(false));
         };
 
-        public void OnPreprocessBuild(BuildReport report)
+        public override void PrepareForBuild(BuildPlayerContext buildPlayerContext)
         {
             var settings = AddressableAssetSettingsDefaultObject.GetSettings(false);
             if (settings == null)
@@ -77,7 +79,7 @@ namespace UI.Editor
             // Left over from an earlier failed run
             Restore(settings);
 
-            var platform = BuildPlatformMapping.ForTarget(report.summary.platform);
+            var platform = BuildPlatformMapping.ForTarget(buildPlayerContext.BuildPlayerOptions.target);
             var plan = CreatePlan(settings, CollectEntries(), platform);
             foreach (var warning in plan.Warnings)
                 Debug.LogWarning($"[ViewVariantPlatformFilter] {warning}");

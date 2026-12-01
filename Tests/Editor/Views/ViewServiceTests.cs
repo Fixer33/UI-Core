@@ -600,6 +600,24 @@ namespace UI.Editor.Tests.Views
         }
 
         [Test]
+        public void APreloadViewWithNoVariantForThePlatformIsSkippedAndCannotBeShown()
+        {
+            // The layout's platform is Windows: a store-only view has no variant here
+            var storeOnly = new ViewEntry(typeof(TestHudView), ViewLayer.Default,
+                new ViewVariant(_backend.Register(Prefab<TestHudView>()), PlatformSpecification.GP | PlatformSpecification.IOS))
+                .WithLoad(ViewLoadPolicy.Preload);
+            CreateService(storeOnly, Entry<TestMainView>(ViewLayer.Default, Prefab<TestMainView>()).WithLoad(ViewLoadPolicy.Preload));
+
+            Done(_service.PreloadGlobalAsync());
+
+            Assert.IsTrue(_service.TryGet<TestMainView>(out _), "The other views are still preloaded");
+            Assert.IsFalse(_service.TryGet<TestHudView>(out _));
+            var show = _service.Show<TestHudView>();
+            Assert.AreEqual(UniTaskStatus.Faulted, show.Status);
+            Assert.Throws<InvalidOperationException>(() => show.GetAwaiter().GetResult());
+        }
+
+        [Test]
         public void AHiddenPreloadViewIsRecreatedHiddenForTheNewLayout()
         {
             var (entry, landscape, portrait) = TwoVariants<TestStatefulView>(ViewLayer.Default);

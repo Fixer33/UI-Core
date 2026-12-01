@@ -261,21 +261,40 @@ namespace UI
             return registry;
         }
 
+        private static bool HasVariantForPlatform(ViewEntry entry, Core.Utilities.PlatformSpecification platform)
+        {
+            foreach (var variant in entry.Variants)
+            {
+                if (variant != null && variant.MatchesPlatform(platform))
+                    return true;
+            }
+
+            return false;
+        }
+
         /// <summary>The registry of <paramref name="state"/>, or null.</summary>
         public ViewRegistry GetRegistry(GameStateContext state) =>
             state != null && _stateRegistries.TryGetValue(state, out var registry) ? registry : null;
 
         /// <summary>Loads and instantiates (hidden) every <see cref="ViewLoadPolicy.Preload"/> entry of a registry, in
-        /// parallel.</summary>
+        /// parallel. An entry with no variant for the current platform is skipped: the view doesn't exist on this
+        /// platform (its prefabs are left out of the build by <c>ViewVariantPlatformFilter</c>), and showing it throws.
+        /// </summary>
         public async UniTask PreloadAsync(ViewRegistry registry, IProgress<float> progress = null,
             CancellationToken ct = default)
         {
             ThrowIfDisposed();
             var slots = new List<ViewSlot>();
+            var platform = CurrentLayout.Platform;
             foreach (var entry in registry.Entries)
             {
                 if (entry.Load != ViewLoadPolicy.Preload || entry.AnyInstanceId && entry.IsMultiInstance)
                     continue;
+                if (HasVariantForPlatform(entry, platform) == false)
+                {
+                    Debug.Log(LOG_PREFIX + $"{registry.Owner}: {entry} has no variant for {platform}; not preloaded.");
+                    continue;
+                }
 
                 var id = entry.IsMultiInstance ? entry.InstanceId : 0;
                 slots.Add(registry.GetSlot(entry, entry.ViewType, id, NormalizeLayer(entry.Layer), true));

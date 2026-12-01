@@ -1,3 +1,9 @@
+## [2.0.2] - 2026-12-01
+
+### Fixed
+- `ViewVariantPlatformFilter` never left anything out of a player build: it ran as an `IPreprocessBuildWithReport` step, after Addressables had already built the content in its `BuildPlayerProcessor.PrepareForBuild`. It is now a `BuildPlayerProcessor` (order -20, before Addressables' 1), so variants for other platforms really stay out of the content build. The menu item *Build Addressables for active platform (filtered)* was not affected.
+- A `Preload` view with no variant for the current platform no longer breaks preloading: it is skipped (logged once per preload), the other views of the scope still load, and `Show` of it fails as before. Together with `ViewVariantPlatformFilter` this lets a view exist only on some platforms (e.g. store popups left out of a YouTube build).
+
 ## [2.0.1] - 2026-12-01
 
 ### Fixed
