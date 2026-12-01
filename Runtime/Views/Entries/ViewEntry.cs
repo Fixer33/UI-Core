@@ -11,7 +11,9 @@ namespace UI
         /// <summary>On first <c>Show</c> (or <c>Warm</c>).</summary>
         Lazy = 0,
         /// <summary>While its state (or, for global views, the game) starts: instantiated hidden before the state
-        /// becomes active. For views shown right after entering, or ones that must open without delay.</summary>
+        /// becomes active. For views shown right after entering, ones that must open without delay, and ones that
+        /// register or show themselves. When a layout change destroys a hidden instance, a new one of the current
+        /// variant is created right away.</summary>
         Preload = 1,
     }
 

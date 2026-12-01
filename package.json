@@ -1,6 +1,6 @@
 {
   "name": "com.fixer33.ui-core",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "displayName": "UI Core",
   "description": "UI package: a view service for game states (views per state loaded lazily through Addressables, prefab variants per platform and screen layout, project-defined UI layers, back-stacks), canvas view bases, custom buttons and selectable elements. Keeps the legacy UIManager/UIInstaller.",
   "unity": "6000.0",

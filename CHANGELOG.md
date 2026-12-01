@@ -1,3 +1,8 @@
+## [2.0.1] - 2026-12-01
+
+### Fixed
+- A layout change that picks another variant no longer leaves hidden `Preload` views missing: the hidden instance is destroyed and a new hidden instance of the new variant is created right away. Views that register themselves when created (a paywall the ad service shows) or show themselves (a no-internet popup) keep working after a rotation or resize. `Lazy` views are unchanged: they are created on their next `Show`.
+
 ## [2.0.0] - 2026-11-30
 
 Views for game states (Game States design, §5). Requires `com.fixer33.core` 4.0.0 and `com.unity.addressables` 2.8.1. The legacy `UIManager`, `UIInstaller`, `UILayer` enum and `UIViewCollectionOverrideBase` work as before (now on top of the view service, all `[Obsolete]`); see `Documentation/Migration 1.x to 2.0.md`.

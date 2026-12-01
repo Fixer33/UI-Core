@@ -600,6 +600,55 @@ namespace UI.Editor.Tests.Views
         }
 
         [Test]
+        public void AHiddenPreloadViewIsRecreatedHiddenForTheNewLayout()
+        {
+            var (entry, landscape, portrait) = TwoVariants<TestStatefulView>(ViewLayer.Default);
+            CreateService(entry.WithLoad(ViewLoadPolicy.Preload));
+            Done(_service.PreloadGlobalAsync());
+            Assert.IsTrue(_service.TryGet<TestStatefulView>(out var old));
+            var rebuilt = 0;
+            _service.ViewRebuilt += (_, _) => rebuilt++;
+
+            _layout.Set(1080, 1920);
+
+            Assert.IsTrue(old == null, "The old instance is destroyed");
+            Assert.IsTrue(_service.TryGet<TestStatefulView>(out var view), "A new instance exists without a Show");
+            Assert.AreEqual("portrait", view.Marker);
+            Assert.IsFalse(view.IsVisible());
+            Assert.IsNull(_service.GetCurrent(ViewLayer.Default));
+            Assert.AreEqual(0, rebuilt, "Nothing visible was rebuilt");
+            Assert.AreEqual(0, _backend.HeldCount(landscape));
+            Assert.AreEqual(1, _backend.HeldCount(portrait));
+            Assert.AreEqual(1, _service.GetInstances().Count);
+            Assert.IsFalse(_service.IsRebuilding);
+
+            Assert.AreSame(view, Done(_service.Show<TestStatefulView>()), "Show uses the re-created instance");
+        }
+
+        [Test]
+        public void AHiddenPreloadViewOfAStateIsRecreatedAndReleasedWithTheState()
+        {
+            CreateService();
+            var (entry, landscape, portrait) = TwoVariants<TestStatefulView>(ViewLayer.Default);
+            var a = State("A", entry.WithLoad(ViewLoadPolicy.Preload));
+            var b = State("B");
+            CreateMachine(a, b);
+            Go(a);
+
+            _layout.Set(1080, 1920);
+
+            Assert.IsTrue(_service.TryGet<TestStatefulView>(out var view));
+            Assert.AreEqual("portrait", view.Marker);
+            Assert.IsFalse(view.IsVisible());
+
+            Go(b);
+
+            Assert.IsTrue(view == null, "Leaving the state destroys the re-created instance");
+            Assert.AreEqual(0, _backend.HeldCount(landscape));
+            Assert.AreEqual(0, _backend.HeldCount(portrait));
+        }
+
+        [Test]
         public void AViewWhoseVariantDidntChangeIsUntouched()
         {
             var (entry, _, _) = TwoVariants<TestStatefulView>(ViewLayer.Default);

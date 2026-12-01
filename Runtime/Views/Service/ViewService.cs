@@ -29,7 +29,8 @@ namespace UI
     /// <para>Transition views must be global views (the old state's views are gone before the transition ends).</para>
     /// <para><b>Layout changes.</b> When <see cref="IScreenLayoutService.LayoutChanged"/> picks another variant for an
     /// instantiated view, a visible view is rebuilt in place (see <see cref="ViewRebuilt"/>), a hidden one is destroyed
-    /// and pooled instances of the old variant are dropped. Rebuilds run in the layer's queue.</para>
+    /// (and, for a <see cref="ViewLoadPolicy.Preload"/> entry, re-created hidden right away) and pooled instances of
+    /// the old variant are dropped. Rebuilds run in the layer's queue.</para>
     /// </remarks>
     public sealed class ViewService : IViewService, IStateTransitionPresenter, IInitializable, IDisposable
     {
@@ -1012,8 +1013,9 @@ namespace UI
 
             if (IsShown(slot) == false)
             {
-                // Hidden: the next Show creates the right variant
+                // Hidden: the next Show creates the right variant. Preload views are re-created right away.
                 ReleaseInstance(slot, false);
+                await RecreatePreloadedAsync(slot);
                 return true;
             }
 
@@ -1062,6 +1064,7 @@ namespace UI
                 // It hid itself while the new variant was loading
                 DestroyBuilt(registry, built);
                 ReleaseInstance(slot, false);
+                await RecreatePreloadedAsync(slot);
                 return true;
             }
 
@@ -1133,6 +1136,34 @@ namespace UI
 
         private static bool IsShown(ViewSlot slot) =>
             slot.Shown || IView.IsAlive(slot.View) && slot.View.IsVisible();
+
+        /// <summary>
+        /// After a hidden instance was destroyed by a rebuild: a <see cref="ViewLoadPolicy.Preload"/> entry gets a new
+        /// hidden instance of the current variant right away, as it had when its scope started. Views that register
+        /// themselves when created (or show themselves) keep working across layout changes this way. The old instance
+        /// is destroyed first, so its OnDestroy runs before the new one's Awake.
+        /// </summary>
+        private async UniTask RecreatePreloadedAsync(ViewSlot slot)
+        {
+            var entry = slot.Entry;
+            if (entry.Load != ViewLoadPolicy.Preload || entry.AnyInstanceId && entry.IsMultiInstance || slot.IsExternal)
+                return;
+            if (_disposed || slot.Registry.IsReleased || slot.HasInstance)
+                return;
+
+            try
+            {
+                await EnsureInstanceAsync(slot, slot.Registry.Lifetime);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(LOG_PREFIX + $"Re-creating {slot} for the new layout failed; the next Show creates it.");
+                Debug.LogException(e);
+            }
+        }
 
         #endregion
 

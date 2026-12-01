@@ -72,7 +72,7 @@ A view entry (`ViewEntry`):
 | Type | The view type (`TypeReference<IView>`) |
 | Instance Id / Any Instance Id / Pool Capacity | Only for `IMultipleViewInstance` types (3.6) |
 | Layer | A UI layer from the project list (`ViewLayer`, dropdown) |
-| Load | `Lazy` (on first `Show`/`Warm`) or `Preload` (instantiated hidden while the state is entered; global ones when the game starts) |
+| Load | `Lazy` (on first `Show`/`Warm`) or `Preload` (instantiated hidden while the state is entered; global ones when the game starts; re-created right away when a layout change replaces a hidden instance). Use `Preload` for views that register or show themselves |
 | Keep | `KeepWhileState` (kept hidden until the state exits; global views live all session) or `DestroyOnHide` (destroyed and released when hidden) |
 | Variants | `ViewVariant[]`: platforms (`PlatformSpecification`, default ALL), layout condition (`Any`/`Portrait`/`Landscape`, optionally a short side / long side ratio range such as 0.65-1 for tablets) and the prefab (`AssetReferenceGameObject`). **The first match wins; the last one is the default.** |
 
@@ -438,6 +438,7 @@ Core's `IScreenLayoutService` raises `LayoutChanged` at the end of the frame in 
 
 - **visible view:** its state is captured (`ICapturableViewState`), the new variant is loaded through the same scope's `ContentScope`, instantiated hidden and injected, bound again with the data the view was last shown with (`IBindableView`), its state restored, then the new instance is shown instantly and the old one destroyed in the same frame. The old prefab load is released. The layer's current view, back-stack and sorting point at the new instance. `ViewRebuilt(old, new)` is raised.
 - **hidden view:** destroyed and its prefab released; the next `Show` creates the right variant (also through `Back`).
+- **hidden `Preload` view:** destroyed and released the same way, then a new hidden instance of the new variant is created right away, as when its state started. Views that register themselves when created (a paywall the ad service shows) or show themselves (a no-internet popup) keep working after a rotation. Mark such views `Preload`.
 - **pooled instances** (multi-instance "any id" entries) of the old variant are destroyed.
 - **same variant** (only the size changed): nothing happens; the `CanvasScaler` handles it.
 
