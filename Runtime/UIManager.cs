@@ -249,8 +249,10 @@ namespace UI
                 if (_activeLayers[layerToHide].IsAlive() == false)
                     continue;
                 
+                // Already hiding (a popup closed by its own button whose fade is still running; it leaves its layer
+                // when the hide finishes): let it finish. Returning here left CanBeShown false for good.
                 if (_activeLayers[layerToHide].IsVisible() == false)
-                    return;
+                    continue;
 
                 _activeLayers[layerToHide].VisibilityChanged -= OnLayerViewVisibilityChange;
                 if (activeViewHideType == VisibilityChangeType.Regular)

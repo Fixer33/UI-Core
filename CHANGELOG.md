@@ -1,3 +1,8 @@
+## [1.3.2] - 2026-12-23
+
+### Fixed
+- `UIManager.ShowViewAsync`: asking for a view while a view on a higher layer was still hiding (a popup fading out after its own button) returned early and left `CanBeShown` false for good, so every later show waited endlessly. The hiding view is now skipped. Hotfix on the 1.3 line (branch `hotfix/1.3`); 2.x already has this fix.
+
 ## [1.3.0] - 2026-05-04
 
 ### Added
